@@ -6,7 +6,7 @@ const engine = new Engine(document.getElementById('game'));
 await Assets.loadAll();
 engine.goto(new TitleScene());
 engine.start();
-if (/dev/.test(location.search)) window.__engine = engine;   // 開發測試用
+if (/dev/.test(location.search)) { window.__engine = engine; window.__post = (await import('./core/post.js')).Post; }   // 開發測試用
 
 // 離線快取 + 自動更新:
 // 1. 每次開啟、或從背景切回來時都檢查有沒有新版本(iPhone 主畫面 App 常常只是從背景恢復,不會重新啟動)

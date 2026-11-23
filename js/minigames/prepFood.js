@@ -2,6 +2,8 @@
 import { W, H } from '../core/screen.js';
 import { rect, text, fillRR, vgrad, vignette, shade, easeOut, COLOR } from '../core/ui.js';
 import { Sound } from '../core/audio.js';
+import { glow, rays, motes, noise } from '../core/gfx.js';
+const clock = () => performance.now() / 1000;   // 背景動畫用的時鐘(跟遊戲節奏無關)
 import { FX } from '../core/fx.js';
 
 const VEGS = [
@@ -53,6 +55,10 @@ export default {
         vgrad(g, 0, 0, W, H, '#56503f', '#2a261e');
         g.globalAlpha = 0.08; for (let y = 80; y < 290; y += 28) rect(g, 0, y, W, 2, '#fff'); for (let x = 0; x < W; x += 28) rect(g, x, 80, 2, 210, '#fff'); g.globalAlpha = 1;
         vgrad(g, 0, 290, W, 12, '#c9ced3', '#7c858c'); vgrad(g, 0, 302, W, H - 302, '#9aa3aa', '#5b6369');
+        noise(g, 0, 302, W, H - 302, 0.08);
+        // 伙房吊燈:暖光 + 光束 + 蒸氣裡的浮塵
+        rays(g, W / 2, 70, clock(), { n: 4, ang: Math.PI / 2, spread: 0.7, len: 480, width: 0.1, color: '#fff0c8', a: 0.1 });
+        glow(g, W / 2, 84, 150, '#ffd890', 0.35); motes(g, clock(), { n: 14, y: 90, h: 400, color: '#fff2d0', a: 0.5, rise: 18 });
         // 砧板
         g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 16; g.shadowOffsetY = 8; fillRR(g, 8, BY - 48, W - 16, 104, 10, '#c89b63'); g.restore();
         g.globalAlpha = 0.18; for (let i = 0; i < 6; i++) rect(g, 20, BY - 38 + i * 16, W - 40, 2, '#6a4a2a'); g.globalAlpha = 1;

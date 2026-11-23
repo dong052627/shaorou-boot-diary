@@ -7,6 +7,8 @@ import { rect, text, wrapText, fillRR, vgrad, vignette, bubble, drawArrow, ellip
 import { drawSprite, shadow } from '../core/sprite.js';
 import { SERGEANT } from '../data/sprites.js';
 import { Sound } from '../core/audio.js';
+import { rays, motes } from '../core/gfx.js';
+const clock = () => performance.now() / 1000;   // 背景動畫用的時鐘(跟遊戲節奏無關)
 import { FX } from '../core/fx.js';
 
 const C1 = '#6e7f48', C2 = '#4e5d32', FLAP1 = '#80925a', FLAP2 = '#56663a', PREV1 = '#93a66a', PREV2 = '#62744a', SEAM = 'rgba(40,50,24,0.6)';
@@ -273,6 +275,9 @@ export default {
         vgrad(g, 0, 0, W, 250, '#e2dcc6', '#c9c1a6'); vgrad(g, 0, 236, W, 10, '#8a7458', '#6b5039');
         vgrad(g, 0, 246, W, H - 246, '#6b5039', '#3e2e20');
         for (let x = 0; x < W; x += 40) rect(g, x, 246, 2, H - 246, 'rgba(0,0,0,0.15)');
+        // 寢室窗戶灑進來的陽光 + 空氣中的棉絮
+        rays(g, -20, 60, clock(), { n: 4, ang: Math.PI * 0.3, spread: 0.35, len: 700, width: 0.06, color: '#fff2c8', a: 0.12, speed: 0.3 });
+        motes(g, clock(), { n: 16, y: 90, h: 520, color: '#fff6e0', a: 0.45, rise: 6 });
         // 床
         g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 20; fillRR(g, 20, 244, W - 40, 388, 8, '#7a858c'); g.restore();
         fillRR(g, 28, 252, W - 56, 372, 6, '#ecebe2'); fillRR(g, 28, 252, W - 56, 8, 4, '#ffffff');

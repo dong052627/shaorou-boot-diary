@@ -2,6 +2,8 @@
 import { W, H } from '../core/screen.js';
 import { rect, text, hit, rrect, fillRR, vgrad, vignette, shade, rand, COLOR } from '../core/ui.js';
 import { Sound } from '../core/audio.js';
+import { glow, rays, noise } from '../core/gfx.js';
+const clock = () => performance.now() / 1000;   // 背景動畫用的時鐘(跟遊戲節奏無關)
 import { FX } from '../core/fx.js';
 
 const BINS = [
@@ -92,6 +94,9 @@ export default {
       render(g) {
         vgrad(g, 0, 0, W, H, '#33463a', '#18221b');
         g.globalAlpha = 0.07; for (let y = 80; y < H; y += 32) rect(g, 0, y, W, 2, '#fff'); for (let x = 0; x < W; x += 32) rect(g, x, 80, 2, H, '#fff'); g.globalAlpha = 1;
+        noise(g, 0, 76, W, H - 76, 0.08);
+        rays(g, W / 2, 60, clock(), { n: 3, ang: Math.PI / 2, spread: 0.5, len: 560, width: 0.13, color: '#e8fff0', a: 0.08 });   // 餐廳日光燈
+        glow(g, W / 2, 96, 170, '#d8ffe8', 0.22);
         fillRR(g, 40, 128, 280, 380, 18, 'rgba(0,0,0,0.28)');
         vgrad(g, 34, 128, 8, 380, '#b8c4cc', '#5a666e'); vgrad(g, 318, 128, 8, 380, '#b8c4cc', '#5a666e');
         const f = front(), danger = f ? Math.max(0, (f.y - 380) / (FLOOR - 380)) : 0;

@@ -86,8 +86,6 @@ export class WeekendScene {
       g.save(); g.shadowColor = '#ff6a3a'; g.shadowBlur = 30; fillRR(g, x - 16, y, 32, 40, 12, '#d8402a'); g.restore();
       rect(g, x - 1, y - 30, 2, 30, '#2a1a10'); text(g, '肉', x, y + 21, { size: 16, align: 'center', base: 'middle', color: '#ffe0a0' });
     }
-    energyBar(g, State.energy, CONFIG.maxEnergy, 12, 12, t);
-    text(g, this.level.title, W - 14, 20, { size: 18, align: 'right', color: COLOR.accent2, outline: COLOR.ink, ow: 4 });
     // 烤爐
     const cx = 180, cy = 410;
     g.save(); g.shadowColor = '#000'; g.shadowBlur = 24; circle(g, cx, cy, 168, '#2c2c2c'); g.restore();
@@ -100,8 +98,13 @@ export class WeekendScene {
     rect(g, cx - 150, cy - 2, 300, 4, '#2a2a2a');
     g.restore();
     for (const s of this.slots) if (s.meat) this.renderMeat(g, s);
-    text(g, `肉片 ${this.pieces - this.used} 片   完美 ${this.perfect}`, W / 2, 90, { size: 15, align: 'center', color: COLOR.fg, outline: COLOR.ink, ow: 3 });
     vignette(g, 0.5);
+  }
+  renderUI(g) {
+    const t = this.t;
+    energyBar(g, State.energy, CONFIG.maxEnergy, 12, 12, t);
+    text(g, this.level.title, W - 14, 20, { size: 18, align: 'right', color: COLOR.accent2, outline: COLOR.ink, ow: 4 });
+    text(g, `肉片 ${this.pieces - this.used} 片   完美 ${this.perfect}`, W / 2, 90, { size: 15, align: 'center', color: COLOR.fg, outline: COLOR.ink, ow: 3 });
     if (this.phase === 'grill') text(g, '金色發光時點肉吃掉!太早沒熟、太晚會焦', W / 2, 600, { size: 14, align: 'center', color: '#ffd8b0', outline: COLOR.ink, ow: 3 });
     if (this.phase === 'intro' || this.phase === 'done') {
       const k = easeBack(this.pt / 0.4);
@@ -109,11 +112,11 @@ export class WeekendScene {
       g.save(); g.translate(W / 2, 360); g.scale(k, k); g.translate(-W / 2, -360);
       panel(g, 30, 180, W - 60, 440, { fill: '#2a1810', edge: COLOR.accent });
       if (this.phase === 'intro') {
-        text(g, this.level.title, W / 2, 226, { size: 32, align: 'center', base: 'middle', color: COLOR.accent2, outline: COLOR.ink, ow: 6, glow: '#ff7a3d' });
+        text(g, this.level.title, W / 2, 226, { size: 32, align: 'center', base: 'middle', color: COLOR.accent2, outline: COLOR.ink, ow: 6, depth: 4, shine: true, glow: '#ff7a3d' });
         wrapText(g, this.level.text + (this.opts.replay ? '\n\n(重溫假日:能量只有第一次放假會補)' : '\n\n放假先補 1 格能量。\n烤肉時在「金色發光」的瞬間點肉,每片完美熟度再 +1!'), 56, 270, W - 112, 28, { size: 17 });
         button(g, this.btn, '開烤!', { pulse: true, t });
       } else {
-        text(g, '吃飽了!', W / 2, 226, { size: 34, align: 'center', base: 'middle', color: COLOR.gold, outline: COLOR.ink, ow: 6, glow: '#ffb347' });
+        text(g, '吃飽了!', W / 2, 226, { size: 34, align: 'center', base: 'middle', color: COLOR.gold, outline: COLOR.ink, ow: 6, depth: 4, shine: true, glow: '#ffb347' });
         wrapText(g, `完美熟度 ${this.perfect} 片\n本次假日能量 +${this.gained}\n\n帶著滿滿的燒肉能量收假吧!`, 56, 280, W - 112, 30, { size: 18 });
         if (this.pt > 0.6) button(g, this.btn, '收假回營', { pulse: true, t });
       }
