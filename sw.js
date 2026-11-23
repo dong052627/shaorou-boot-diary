@@ -1,5 +1,5 @@
 // Service Worker:離線快取。改完任何檔案後執行 python3 tools/build_sw.py,會自動更新清單與版本號。
-const VERSION = '20261114-061438';
+const VERSION = '20261123-111901';
 const CACHE = 'shaorou-' + VERSION;
 const CORE = [
   './',
@@ -14,9 +14,12 @@ const CORE = [
   './js/version.js',
   './js/core/assets.js',
   './js/core/audio.js',
+  './js/core/bg.js',
   './js/core/engine.js',
   './js/core/fx.js',
+  './js/core/gfx.js',
   './js/core/input.js',
+  './js/core/post.js',
   './js/core/save.js',
   './js/core/screen.js',
   './js/core/sprite.js',

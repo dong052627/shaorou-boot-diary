@@ -4,6 +4,8 @@ import { FX } from '../core/fx.js';
 import { Sound } from '../core/audio.js';
 import { text, button, hit, vgrad, vignette, drawFlame, rect, COLOR } from '../core/ui.js';
 import { drawSprite, shadow } from '../core/sprite.js';
+import { drawCamp } from '../core/bg.js';
+import { glow, rays, fog } from '../core/gfx.js';
 import { SOLDIER } from '../data/sprites.js';
 import { VERSION } from '../version.js';
 import { LevelSelectScene } from './select.js';
@@ -43,22 +45,26 @@ export class TitleScene {
   }
   render(g) {
     const t = this.t;
-    vgrad(g, 0, 0, W, H, '#0b1510', '#2b1609');
-    g.fillStyle = '#0a110c';
-    g.fillRect(0, 330, W, 40); g.fillRect(20, 300, 90, 40); g.fillRect(250, 290, 100, 50); g.fillRect(150, 270, 6, 70);
-    rect(g, 156, 272, 24, 14, '#2a3a26');
-    for (let i = 0; i < 6; i++) rect(g, 30 + i * 13, 312, 7, 8, Math.sin(t * 2 + i) > 0.6 ? '#ffd27a' : '#1d2a20');
-    for (let i = 0; i < 6; i++) rect(g, 262 + i * 14, 304, 7, 8, Math.sin(t * 1.7 + i * 2) > 0.7 ? '#ffd27a' : '#1d2a20');
-    vgrad(g, 0, 368, W, H - 368, '#1a120a', '#0c0805');
-    g.save(); g.globalAlpha = 0.85; drawFlame(g, W / 2, 400, 150 + Math.sin(t * 3) * 6, t, true); g.restore();
-    shadow(g, W / 2, 402, 34, 8, 0.5);
+    drawCamp(g, t, { time: 'night', hz: 330, motes: 0 });
+    fog(g, 300, H, '#0c0603', 0, 0.85);
+    // 燒肉能量:背後的火光照亮整個集合場
+    const fl = 1 + Math.sin(t * 9) * 0.04 + Math.sin(t * 5.3) * 0.03;
+    glow(g, W / 2, 360, 230 * fl, '#ff6a2a', 0.55);
+    rays(g, W / 2, 380, t, { n: 7, ang: -Math.PI / 2, spread: 2.2, len: 360, width: 0.06, color: '#ff9a4a', a: 0.16, speed: 0.5 });
+    g.save(); g.globalAlpha = 0.9; drawFlame(g, W / 2, 400, 150 + Math.sin(t * 3) * 6, t, true); g.restore();
+    shadow(g, W / 2, 402, 40, 9, 0.6);
     drawSprite(g, SOLDIER, W / 2, 402 + Math.sin(t * 3) * 2, 5);
+    // 標題:立體擠出字 + 金屬漸層 + 火光
+    glow(g, W / 2, 118, 170, '#ff8a3a', 0.35);
     [...TITLE].forEach((ch, i) => {
       const x = W / 2 - (TITLE.length - 1) * 23 + i * 46, y = 118 + Math.sin(t * 3 + i * 0.6) * 5;
-      text(g, ch, x, y, { size: 42, align: 'center', base: 'middle', color: '#ffe0a0', outline: '#3a1206', ow: 9, glow: '#ff7a3d' });
+      text(g, ch, x, y, { size: 42, align: 'center', base: 'middle', color: '#ffd27a', outline: '#3a1206', ow: 9, depth: 6, depthColor: '#5a1e08', grad: ['#fffbe8', '#ff9a3d'], glow: '#ff7a3d' });
     });
-    text(g, '— 燒肉能量,啟動! —', W / 2, 172, { size: 15, align: 'center', color: COLOR.accent2, outline: COLOR.ink, ow: 4 });
+    text(g, '— 燒肉能量,啟動! —', W / 2, 172, { size: 15, align: 'center', color: COLOR.accent2, outline: COLOR.ink, ow: 4, depth: 2, shine: true });
     vignette(g, 0.55);
+  }
+  renderUI(g) {
+    const t = this.t;
     for (const b of this.btns) {
       const label = b.act === 'reset' && this.confirmT > 0 ? '再按一次確認' : b.label;
       button(g, b, label, { color: b.act === 'reset' && this.confirmT > 0 ? COLOR.bad : (b.color ?? COLOR.accent), size: b.size ?? 20, t, pulse: b.act === 'start' });

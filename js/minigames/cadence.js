@@ -4,6 +4,9 @@ import { rect, rrect, text, fillRR, vgrad, vignette, bubble, rand, COLOR } from 
 import { drawSprite, shadow } from '../core/sprite.js';
 import { SERGEANT, SOLDIER } from '../data/sprites.js';
 import { Sound } from '../core/audio.js';
+import { drawCamp } from '../core/bg.js';
+import { fog } from '../core/gfx.js';
+const clock = () => performance.now() / 1000;   // 背景動畫用的時鐘(跟遊戲節奏無關)
 import { FX } from '../core/fx.js';
 
 const NUM = ['一', '二', '三', '四'], FREQ = [392, 440, 494, 523];
@@ -70,10 +73,8 @@ export default {
       useEnergy() { hint = true; api.toast('燒肉丹田!答數提示出現', COLOR.accent); },
       render(g) {
         const b = Math.floor(t / I), bi = beatInfo(Math.max(0, b)), phase = (t / I) % 1, pulse = t >= 0 ? Math.max(0, 1 - phase * 3) : 0;
-        vgrad(g, 0, 76, W, 180, '#9cc6e0', '#e6f0e0');
-        g.fillStyle = '#c0b8a0'; g.fillRect(0, 200, W, 30); for (let x = 10; x < W; x += 60) { rect(g, x, 180, 40, 22, '#a89a80'); rect(g, x + 6, 186, 10, 8, '#5a6a7a'); }
-        vgrad(g, 0, 230, W, H - 230, '#7d7d6e', '#55554a');
-        for (let y = 470; y < H; y += 60) rect(g, 0, y, W, 3, 'rgba(255,255,255,0.35)');
+        drawCamp(g, clock(), { time: 'day', hz: 250, motes: 10 });            // 在集合場上答數
+        fog(g, 292, H, '#141812', 0, 0.6);
         // 人物
         const bob = Math.round(pulse * 3);
         shadow(g, 60, 284, 28, 7, 0.35); drawSprite(g, SERGEANT, 60, 284 - bob, 3);
