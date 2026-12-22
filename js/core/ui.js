@@ -1,5 +1,6 @@
 // 共用繪圖 / UI 工具
 import { W, H } from './screen.js';
+import { noise } from './gfx.js';
 
 export const FONT = '"Zpix","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 export const COLOR = {
@@ -24,13 +25,27 @@ export function mix(h1, h2, k) {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
 }
 
+// o.depth = 立體厚度(px,往下擠出)、o.shine = 上亮下暗的金屬光澤、o.grad = [上色, 下色]
 export function text(g, s, x, y, o = {}) {
-  const { size = 16, color = COLOR.fg, align = 'left', base = 'top', weight = 'bold', outline = null, ow = 4, alpha = 1, glow = null } = o;
+  const { size = 16, color = COLOR.fg, align = 'left', base = 'top', weight = 'bold', outline = null, ow = 4, alpha = 1, glow = null, depth = 0, shine = false, grad = null } = o;
   g.save(); g.globalAlpha *= alpha;
-  g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = base;
-  if (outline) { g.lineJoin = 'round'; g.lineWidth = ow; g.strokeStyle = outline; g.strokeText(s, x, y); }
+  g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = base; g.lineJoin = 'round';
+  if (depth > 0) {
+    const dc = o.depthColor ?? outline ?? 'rgba(0,0,0,0.6)';
+    g.fillStyle = dc; g.strokeStyle = dc; g.lineWidth = outline ? ow : 1;
+    for (let i = depth; i >= 1; i -= 1) { if (outline) g.strokeText(s, x, y + i); g.fillText(s, x, y + i); }
+  }
+  if (outline) { g.lineWidth = ow; g.strokeStyle = outline; g.strokeText(s, x, y); }
   if (glow) { g.shadowColor = glow; g.shadowBlur = 14; }
-  g.fillStyle = color; g.fillText(s, x, y);
+  let fill = color;
+  if ((shine || grad) && (grad || color[0] === '#')) {
+    const top = base === 'middle' ? y - size * 0.55 : base === 'top' ? y : y - size, bot = top + size * 1.1;
+    const gr = g.createLinearGradient(0, top, 0, bot);
+    if (grad) { gr.addColorStop(0, grad[0]); gr.addColorStop(1, grad[1]); }
+    else { gr.addColorStop(0, shade(color, 0.6)); gr.addColorStop(0.45, color); gr.addColorStop(1, shade(color, -0.22)); }
+    fill = gr;
+  }
+  g.fillStyle = fill; g.fillText(s, x, y);
   g.restore();
 }
 const NOSTART = ',。、!?;:)」』…,.!?)%';
@@ -69,33 +84,70 @@ export function vignette(g, a = 0.5, color = '0,0,0') {
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
 }
 
-export function panel(g, x, y, w, h, { fill = COLOR.panel, edge = COLOR.panelEdge, r = 14, alpha = 0.97 } = {}) {
+// 立體面板:有厚度、落地陰影、斜面高光、材質雜訊、四角鉚釘
+export function panel(g, x, y, w, h, { fill = COLOR.panel, edge = COLOR.panelEdge, r = 14, alpha = 0.97, rivets = true } = {}) {
+  const hex = fill[0] === '#';
   g.save(); g.globalAlpha *= alpha;
-  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
-  fillRR(g, x, y, w, h, r, fill);
+  g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 26; g.shadowOffsetY = 12;
+  fillRR(g, x, y + 5, w, h, r, hex ? shade(fill, -0.55) : 'rgba(0,0,0,0.6)');          // 厚度
   g.shadowColor = 'transparent';
-  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0.15)');
-  rrect(g, x, y, w, h, r); g.fillStyle = gr; g.fill();
+  fillRR(g, x, y, w, h, r, fill);
+  g.save(); rrect(g, x, y, w, h, r); g.clip();
+  const gr = g.createLinearGradient(0, y, 0, y + h);
+  gr.addColorStop(0, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.02)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  noise(g, x, y, w, h, 0.07);
+  const rg = g.createRadialGradient(x + w * 0.3, y, 0, x + w * 0.3, y, w * 0.8);           // 左上的光
+  rg.addColorStop(0, 'rgba(255,240,210,0.12)'); rg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = rg; g.fillRect(x, y, w, h);
+  g.restore();
+  rrect(g, x, y, w, h, r); g.lineWidth = 4.5; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.stroke();
   g.lineWidth = 2.5; g.strokeStyle = edge; g.stroke();
-  rrect(g, x + 5, y + 5, w - 10, h - 10, Math.max(2, r - 5)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.14)'; g.stroke();
+  const bev = g.createLinearGradient(0, y, 0, y + h);                                       // 斜面:上緣亮、下緣暗
+  bev.addColorStop(0, 'rgba(255,255,255,0.45)'); bev.addColorStop(0.12, 'rgba(255,255,255,0.06)'); bev.addColorStop(0.9, 'rgba(0,0,0,0)'); bev.addColorStop(1, 'rgba(0,0,0,0.35)');
+  rrect(g, x + 3, y + 3, w - 6, h - 6, Math.max(2, r - 3)); g.lineWidth = 1.5; g.strokeStyle = bev; g.stroke();
+  if (rivets && w >= 120 && h >= 90) for (const [px, py] of [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]]) rivet(g, px, py, 2.6, edge);
   g.restore();
 }
+export function rivet(g, x, y, r, c = COLOR.panelEdge) {
+  circle(g, x, y + 1, r, 'rgba(0,0,0,0.5)');
+  const gr = g.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, c[0] === '#' ? c : '#c9d8ad'); gr.addColorStop(1, c[0] === '#' ? shade(c, -0.6) : '#3a4030');
+  circle(g, x, y, r, gr);
+}
 
-// 立體按鈕(按下會下沉),pulse=發光呼吸
+// 立體按鈕(有厚度,按下會整個沉下去),pulse=發光呼吸
 export function button(g, r, label, { color = COLOR.accent, disabled = false, size = 19, textColor = '#2a1408', t = 0, pulse = false } = {}) {
-  const base = disabled ? '#59605a' : color;
+  const base = disabled ? '#59605a' : color, D = 6, rad = Math.min(12, r.h / 2);
   const pressed = !disabled && pointer.down && hit(pointer, r);
-  const dy = pressed ? 4 : 0;
+  const dy = pressed ? D - 1 : 0;
   g.save();
-  if (pulse && !disabled) { g.shadowColor = color; g.shadowBlur = 14 + Math.sin(t * 6) * 8; }
-  fillRR(g, r.x, r.y + 5, r.w, r.h, 12, shade(base, -0.5));
+  g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  if (pulse && !disabled) { g.shadowColor = color; g.shadowBlur = 16 + Math.sin(t * 6) * 9; g.shadowOffsetY = 0; }
+  fillRR(g, r.x, r.y + D, r.w, r.h, rad, shade(base, -0.55));                                 // 側面
   g.restore();
-  const gr = g.createLinearGradient(0, r.y + dy, 0, r.y + dy + r.h);
-  gr.addColorStop(0, shade(base, 0.3)); gr.addColorStop(1, shade(base, -0.12));
-  rrect(g, r.x, r.y + dy, r.w, r.h, 12); g.fillStyle = gr; g.fill();
-  g.lineWidth = 2; g.strokeStyle = shade(base, -0.55); g.stroke();
-  fillRR(g, r.x + 8, r.y + dy + 5, r.w - 16, 5, 3, 'rgba(255,255,255,0.35)');
-  text(g, label, r.x + r.w / 2, r.y + dy + r.h / 2 + 1, { size, align: 'center', base: 'middle', color: disabled ? '#2e322f' : textColor });
+  const sg = g.createLinearGradient(r.x, 0, r.x + r.w, 0);                                    // 側面反光
+  sg.addColorStop(0, 'rgba(255,255,255,0.12)'); sg.addColorStop(0.5, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(0,0,0,0.2)');
+  fillRR(g, r.x, r.y + D, r.w, r.h, rad, sg);
+  const y = r.y + dy;
+  const gr = g.createLinearGradient(0, y, 0, y + r.h);
+  gr.addColorStop(0, shade(base, 0.42)); gr.addColorStop(0.5, base); gr.addColorStop(1, shade(base, -0.18));
+  rrect(g, r.x, y, r.w, r.h, rad); g.fillStyle = gr; g.fill();
+  g.save(); rrect(g, r.x, y, r.w, r.h, rad); g.clip();
+  const gl = g.createLinearGradient(0, y, 0, y + r.h * 0.5);                                   // 上半部玻璃光澤
+  gl.addColorStop(0, 'rgba(255,255,255,0.45)'); gl.addColorStop(1, 'rgba(255,255,255,0.04)');
+  g.fillStyle = gl; g.beginPath(); g.ellipse(r.x + r.w / 2, y - r.h * 0.1, r.w * 0.62, r.h * 0.55, 0, 0, Math.PI * 2); g.fill();
+  if (pulse && !disabled) {                                                                     // 掃光
+    const sx = r.x - 40 + ((t * 0.6) % 1.6) * (r.w + 80);
+    const sh = g.createLinearGradient(sx - 20, 0, sx + 20, 0);
+    sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,0.35)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sh; g.fillRect(r.x, y, r.w, r.h);
+  }
+  g.restore();
+  rrect(g, r.x, y, r.w, r.h, rad); g.lineWidth = 2; g.strokeStyle = shade(base, -0.6); g.stroke();
+  rrect(g, r.x + 2, y + 2, r.w - 4, r.h - 4, Math.max(2, rad - 2)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.stroke();
+  const tc = disabled ? '#2e322f' : textColor;
+  text(g, label, r.x + r.w / 2, y + r.h / 2 + 2, { size, align: 'center', base: 'middle', color: 'rgba(255,255,255,0.35)' });   // 壓印效果
+  text(g, label, r.x + r.w / 2, y + r.h / 2 + 1, { size, align: 'center', base: 'middle', color: tc });
 }
 
 export function star(g, cx, cy, r, fill, stroke = null) {
@@ -103,7 +155,11 @@ export function star(g, cx, cy, r, fill, stroke = null) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
   g.closePath();
   if (stroke) { g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = stroke; g.stroke(); }
-  g.fillStyle = fill; g.fill();
+  if (typeof fill === 'string' && fill[0] === '#') {                 // 立體星星:左上亮、右下暗
+    const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.05, cx, cy, r * 1.1);
+    gr.addColorStop(0, shade(fill, 0.75)); gr.addColorStop(0.45, fill); gr.addColorStop(1, shade(fill, -0.35)); g.fillStyle = gr;
+  } else g.fillStyle = fill;
+  g.fill();
 }
 
 export function drawFlame(g, cx, cy, s, t = 0, lit = true) {

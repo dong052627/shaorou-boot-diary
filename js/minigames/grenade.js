@@ -4,6 +4,8 @@ import { rect, text, button, hit, fillRR, vgrad, vignette, circle, ellipse, clam
 import { drawSprite, shadow } from '../core/sprite.js';
 import { SOLDIER } from '../data/sprites.js';
 import { Sound } from '../core/audio.js';
+import { glow, rays } from '../core/gfx.js';
+const clock = () => performance.now() / 1000;   // 背景動畫用的時鐘(跟遊戲節奏無關)
 import { FX } from '../core/fx.js';
 
 function drawGrenade(g, x, y, s, rot = 0, pin = true) {
@@ -44,7 +46,7 @@ export default {
       if (x < W) {
         Sound.boom(); FX.flash('#fff3c0', 0.25, 0.75); FX.shake(16, 0.6); FX.hitstop(0.08);
         FX.ring(x, GROUND - 6, { r1: 130, color: '#fff3c0', width: 9, dur: 0.5 }); FX.ring(x, GROUND - 6, { r1: 80, color: '#ff9a3d', width: 6, dur: 0.4 });
-        FX.burst(x, GROUND - 10, { n: 46, colors: ['#fff3c0', '#ffd24a', '#ff7a3d', '#ff3d1f'], speed: [120, 400], life: [0.3, 0.8], size: [4, 10], gravity: 150, glow: true, spread: Math.PI * 1.3, angle: -Math.PI / 2 });
+        FX.explode(x, GROUND - 14, 1.1);
         FX.smoke(x, GROUND - 24, 18, 'rgba(90,85,80,0.6)'); FX.debris(x, GROUND - 4, ['#6b5a3a', '#4a3d28', '#8a7a5a'], 22);
       }
       if (!inZone) api.toast(x >= W ? '丟太遠了!' : '沒丟進投擲區!', COLOR.bad);
@@ -102,6 +104,7 @@ export default {
       useEnergy() { preview = true; api.toast('燒肉瞄準!拋物線浮現', COLOR.accent); },
       render(g) {
         vgrad(g, 0, 76, W, GROUND - 76, '#7fb6dc', '#e2f0f4');
+        glow(g, 300, 120, 140, '#fff4c8', 0.5); rays(g, 300, 120, clock(), { n: 5, ang: Math.PI * 0.72, spread: 1, len: 520, width: 0.05, color: '#fff1c8', a: 0.06 });
         for (let i = 0; i < 3; i++) {
           const cx = ((i * 140 + t * (8 + i * 4)) % (W + 120)) - 60, cy = 130 + i * 40;
           g.save(); g.globalAlpha = 0.85; circle(g, cx, cy, 18, '#fff'); circle(g, cx + 20, cy - 8, 22, '#fff'); circle(g, cx + 42, cy, 16, '#fff'); g.restore();

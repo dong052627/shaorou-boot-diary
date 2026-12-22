@@ -16,4 +16,6 @@
 // 特效: import { FX } from '../core/fx.js'
 //   FX.sparks(x,y) 火花 / FX.confetti 彩帶 / FX.smoke 煙 / FX.dust 灰塵 / FX.debris 碎片
 //   FX.float(x,y,'文字') 飄字 / FX.ring 衝擊波 / FX.shake 震動 / FX.flash 閃光 / FX.hitstop 命中停頓
+//   FX.explode(x,y) 爆炸 / FX.light(x,y,{r,color}) 短暫光源
+// 畫質: import { glow, rays, motes, fog } from '../core/gfx.js'  →  發光、光束、浮塵、霧
 // 音效: import { Sound } from '../core/audio.js'  →  Sound.good() / bad() / tap() / shot() / boom() ...

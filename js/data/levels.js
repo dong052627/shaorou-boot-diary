@@ -2,7 +2,7 @@
 // 關卡整理好後,只要在這裡增刪 / 改順序 / 改台詞,不用動引擎。
 //
 // type:
-//   'story'     劇情對話   { title, lines:[{who,text}] }   who='班長'|'你'|'伙房學長'|'旁白'… (立繪見 data/sprites.js)
+//   'story'     劇情對話   { title, bg:'day'|'dusk'|'night', lines:[{who,text}] }   who='班長'|'你'|'伙房學長'|'旁白'… (立繪見 data/sprites.js)
 //   'minigame'  小遊戲     { game:'小遊戲id', params:{...覆蓋預設難度}, canUseEnergy:false 可關閉能量 }
 //   'weekend'   假日烤肉   { title, text, pieces:肉片數 }
 //   'ending'    結局       { title, text }
@@ -20,7 +20,7 @@ export const LEVELS = [
   ]},
   { id: 'prep', type: 'minigame', game: 'prepFood' },
   { id: 'w1', type: 'weekend', title: '第一次放假', text: '終於放假!衝去吃燒肉補充能量!' },
-  { id: 's3', type: 'story', title: '第二週', lines: [
+  { id: 's3', type: 'story', title: '第二週', bg: 'night', lines: [
     { who: '班長', text: '棉被要折成豆腐乾!照國軍的折法來,我一個口令一個動作!' },
     { who: '班長', text: '鋪平拉撐、縱向三折、兩端往中間折留一個手掌、對折,最後壓實、捏線、捏角!' },
     { who: '你', text: '(這比期末考還難……)' },
@@ -35,7 +35,7 @@ export const LEVELS = [
     { who: '班長', text: '五發子彈,三十分及格。不及格的,下週再來!' },
   ]},
   { id: 'shoot', type: 'minigame', game: 'shoot' },
-  { id: 's6', type: 'story', title: '手榴彈投擲', lines: [
+  { id: 's6', type: 'story', title: '手榴彈投擲', bg: 'dusk', lines: [
     { who: '班長', text: '口令:拉插銷、投擲、臥倒!誰沒臥倒,我就當他陣亡!' },
   ]},
   { id: 'grenade', type: 'minigame', game: 'grenade' },

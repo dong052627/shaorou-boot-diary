@@ -3,6 +3,7 @@ import { W, H } from '../core/screen.js';
 import { State, CONFIG } from '../core/state.js';
 import { MINIGAMES } from '../minigames/index.js';
 import { FX } from '../core/fx.js';
+import { glow, noise, rays } from '../core/gfx.js';
 import { Sound } from '../core/audio.js';
 import { text, wrapText, button, hit, rect, panel, fillRR, energyBar, drawFlame, star, easeBack, easeOut, clamp, COLOR } from '../core/ui.js';
 
@@ -73,12 +74,14 @@ export class MinigameScene {
   onPointerMove(p) { if (this.phase === 'play' && !this.result) this.game.onPointerMove?.(p); }
   onPointerUp(p) { if (this.phase === 'play' && !this.result) this.game.onPointerUp?.(p); }
 
-  render(g) {
+  render(g) { this.game.render(g); }               // 遊戲世界(會套泛光)
+  renderUI(g) {                                       // HUD / 說明卡 / 結算(不套泛光,文字清楚)
     const t = this.t;
-    this.game.render(g);
     // HUD
-    const gr = g.createLinearGradient(0, 0, 0, 80); gr.addColorStop(0, 'rgba(6,10,8,0.92)'); gr.addColorStop(1, 'rgba(6,10,8,0.70)');
-    g.fillStyle = gr; g.fillRect(0, 0, W, 76); rect(g, 0, 76, W, 2, 'rgba(255,122,61,0.5)');
+    const gr = g.createLinearGradient(0, 0, 0, 80); gr.addColorStop(0, 'rgba(6,10,8,0.94)'); gr.addColorStop(1, 'rgba(14,22,17,0.82)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 76); noise(g, 0, 0, W, 76, 0.06);
+    const sd = g.createLinearGradient(0, 76, 0, 90); sd.addColorStop(0, 'rgba(0,0,0,0.45)'); sd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sd; g.fillRect(0, 78, W, 12);
+    rect(g, 0, 76, W, 2, 'rgba(255,122,61,0.65)'); rect(g, 0, 75, W, 1, 'rgba(255,220,180,0.25)'); glow(g, W / 2, 77, 120, '#ff7a3d', 0.15);
     energyBar(g, State.energy, CONFIG.maxEnergy, 12, 8, t);
     text(g, this.title, 152, 22, { size: 15, color: COLOR.fg, outline: COLOR.ink, ow: 3 });
     if (this.level.canUseEnergy !== false) {
@@ -101,7 +104,7 @@ export class MinigameScene {
     rect(g, 0, 0, W, H, `rgba(0,0,0,${0.65 * clamp(this.introT / 0.2)})`);
     g.save(); g.translate(W / 2, 330); g.scale(k, k); g.translate(-W / 2, -330);
     panel(g, 22, 110, W - 44, 440);
-    text(g, this.title, W / 2, 152, { size: 32, align: 'center', base: 'middle', color: COLOR.accent2, outline: COLOR.ink, ow: 6, glow: '#ff7a3d' });
+    text(g, this.title, W / 2, 152, { size: 32, align: 'center', base: 'middle', color: COLOR.accent2, outline: COLOR.ink, ow: 6, depth: 4, shine: true, glow: '#ff7a3d' });
     rect(g, 50, 182, W - 100, 2, 'rgba(201,216,173,0.4)');
     let y = 200;
     for (const line of this.mod.howto ?? []) { text(g, '▸', 44, y, { size: 16, color: COLOR.accent }); y = wrapText(g, line, 64, y, W - 120, 26, { size: 16 }) + 6; }
@@ -119,7 +122,8 @@ export class MinigameScene {
     rect(g, 0, 0, W, H, `rgba(0,0,0,${0.6 * clamp((this.resT - 0.4) / 0.3)})`);
     g.save(); g.translate(W / 2, 370); g.scale(k, k); g.translate(-W / 2, -370);
     panel(g, 36, 220, W - 72, 310, { edge: win ? COLOR.gold : COLOR.bad });
-    text(g, win ? '過關!' : '失敗…', W / 2, 268, { size: 44, align: 'center', base: 'middle', color: win ? COLOR.gold : COLOR.bad, outline: COLOR.ink, ow: 8, glow: win ? '#ffb347' : '#ff3030' });
+    if (win) rays(g, W / 2, 268, this.t, { n: 10, ang: 0, spread: Math.PI * 2, len: 230, width: 0.1, color: '#ffd24a', a: 0.18, speed: 0.8 });
+    text(g, win ? '過關!' : '失敗…', W / 2, 268, { size: 44, align: 'center', base: 'middle', color: win ? COLOR.gold : COLOR.bad, outline: COLOR.ink, ow: 8, depth: 5, shine: true, glow: win ? '#ffb347' : '#ff3030' });
     if (win) {
       for (let i = 0; i < 3; i++) {
         const shown = i < this.starShown, x = 120 + i * 60;

@@ -2,6 +2,7 @@
 import { W, H } from '../core/screen.js';
 import { rect, text, fillRR, vgrad, vignette, circle, clamp, rand, COLOR } from '../core/ui.js';
 import { Sound } from '../core/audio.js';
+import { glow, fog } from '../core/gfx.js';
 import { FX } from '../core/fx.js';
 
 export default {
@@ -48,7 +49,9 @@ export default {
       render(g) {
         vgrad(g, 0, 76, W, 200, '#8fc0e6', '#d8ecf5');
         g.fillStyle = '#86a1ae'; g.beginPath(); g.moveTo(0, 220); g.lineTo(60, 170); g.lineTo(120, 205); g.lineTo(200, 150); g.lineTo(280, 200); g.lineTo(360, 165); g.lineTo(360, 260); g.lineTo(0, 260); g.fill();
-        for (let x = -10; x < W; x += 26) circle(g, x, 250, 22, '#4f7a45');
+        fog(g, 140, 262, '#e6f2f6', 0, 0.45);                                   // 遠山的空氣感
+        glow(g, 300, 110, 130, '#fff4c8', 0.45);
+        for (let x = -10; x < W; x += 26) { circle(g, x, 250, 22, '#4f7a45'); circle(g, x - 6, 244, 12, 'rgba(160,200,120,0.35)'); }
         vgrad(g, 0, 250, W, H - 250, '#7a9a50', '#3f5a2c');
         g.fillStyle = '#8a7250'; g.beginPath(); g.moveTo(10, 470); g.lineTo(60, 230); g.lineTo(300, 230); g.lineTo(350, 470); g.fill();
         rect(g, 100, 440, 10, 60, '#6a4a2a'); rect(g, 250, 440, 10, 60, '#6a4a2a');
